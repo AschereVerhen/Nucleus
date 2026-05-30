@@ -8,29 +8,13 @@ use nuclerrors::NuclErrors;
 use nuclerrors::NuclResult;
 use walkdir::WalkDir;
 
-// fn get_units() -> Vec<DirEntry> {
-//     let dirs = &*crate::paths::DIRUNIT;
-//     let dir = dirs.get_user_dir();
-//     let mut units_user: Vec<DirEntry> = WalkDir::new(dir)
-//         .into_iter()
-//         .filter_map(|e| e.ok())
-//         .collect();
-//
-//     units_user.extend(
-//         WalkDir::new(dirs.get_system_dir())
-//             .into_iter()
-//             .filter_map(|e| e.ok())
-//             .collect::<Vec<DirEntry>>(),
-//     );
-//     units_user
-// }
 fn get_units() -> NuclResult<Vec<PathBuf>> {
     //First check /etc/nuclinit/units/
     //Then we check /home/{} users.
     //check how many users we have
     //and then do USER.join(".local/nuclinit/units") and check for every units there....
     let entries = Arc::new(Mutex::new(Vec::new()));
-    let system_dir = crate::paths::UnitDirs::get_system_dir();
+    let system_dir = nuclconsts::paths::UnitDirs::get_system_dir();
     let mut threads = Vec::new();
     let entries_1 = entries.clone();
     threads.push(std::thread::spawn(move || -> NuclResult<()> {
@@ -87,16 +71,16 @@ pub fn read_and_eval_units() -> NuclResult<Vec<Unit>> {
         }
         //Note the unwraps are safe here.
         let contents = std::fs::read_to_string(unit)?;
+        //NOTE: Since the toml files were created by nuclctl(aka the tool itself), we can assume
+        //that there should be no errors, and panic if there is because it means either the user
+        //interfered with the toml file, or it is corrupted or an internal bug in serde_toml.
+        //So Unwrap should be used here:
         let unitstruct: Unit = toml::from_str(&contents).unwrap();
-        let filename_raw = unit.file_name().unwrap().as_bytes();
-        let byte_period = &b"."[0];
-        let file_name = if let Some(indx) = filename_raw.iter().position(|byte| byte == byte_period)
-        {
-            &filename_raw[0..indx] //manual truncation.
-        } else {
-            filename_raw
-        };
-        if unitstruct.get_name().as_bytes() != file_name {
+        let file_name = unit.file_stem().ok_or(NuclErrors::UnitIsInvalid {
+            name: unit.display().to_string(),
+        })?;
+
+        if unitstruct.get_name().as_bytes() != file_name.as_bytes() {
             return Err(NuclErrors::NameMismatch {
                 filename: unit.file_name().unwrap().to_string_lossy().to_string(),
             });

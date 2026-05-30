@@ -1,5 +1,5 @@
 use clap::{Parser, Subcommand};
-use nuclconsts::units::{Unit, UserId};
+use nucllib::units::{Unit, UserId};
 use nucld::prelude::*;
 use nuclerrors::NuclErrors;
 use nucllib::thread;

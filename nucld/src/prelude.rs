@@ -26,7 +26,7 @@ pub use walkdir::WalkDir;
 // ===== Crate items =====
 pub use crate::exec::Exec;
 
-pub use nuclconsts::units::{RunningRegistry, SharedUnit, Unit, UnitFS, UnitRegistry};
+pub use nucllib::units::{RunningRegistry, SharedUnit, Unit, UnitFS, UnitRegistry};
 
 // ===== Traits =====
 pub use serde::{Deserialize, Serialize};

@@ -189,7 +189,7 @@ pub struct UnitFS;
 
 impl UnitFS {
     pub fn write_unit(unit_struct: SharedUnit) -> NuclResult<()> {
-        let dirs = crate::paths::UnitDirs::get_system_dir();
+        let dirs = nuclconsts::paths::UnitDirs::get_system_dir();
         let user = unit_struct.lock()?.get_runas();
         let user = nix::unistd::User::from_uid(Uid::from(user.get_uid()))?.unwrap(); //Note: if the unit_struct
         //exists, that means the conversion from "String" -> u32 has already been done AND user is
@@ -218,7 +218,7 @@ impl UnitFS {
     }
 
     pub fn remove_unit(unit_name: String) -> NuclResult<()> {
-        let dirs = &*crate::paths::UnitDirs::get_system_dir();
+        let dirs = &*nuclconsts::paths::UnitDirs::get_system_dir();
         let unit = UnitRegistry::get_unit(&unit_name);
 
         if unit.is_none() {

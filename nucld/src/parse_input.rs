@@ -1,7 +1,7 @@
 use crate::{prelude::*, signals::terminate};
 use nix::sys::signal::SIGKILL;
 use nix::unistd::Pid;
-use nuclconsts::units::{UnitBuilder, UserId};
+use nucllib::units::{UnitBuilder, UserId};
 use nucllib::ipc::ResponseData;
 use tracing::{Span, debug, info, instrument, trace, warn};
 

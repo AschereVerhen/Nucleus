@@ -21,6 +21,7 @@ impl std::fmt::Display for HelperBins {
     }
 }
 
+//TODO: Remove hardcoded paths from `HelperBinsRegistry::get_path_of()`
 // static NUCLINIT_HELPER_BINARIES: LazyLock<HashMap<HelperBins, PathBuf>> = LazyLock::new(|| {
 //     let mut map = HashMap::new();
 //     for bin in HelperBins::iter() {

@@ -1,6 +1,6 @@
 use clap::Parser;
 use nuclconsts::paths::{HelperBins, SocketRegistry};
-use nuclconsts::units::Unit;
+use nucllib::units::Unit;
 use nuclerrors::NuclResult;
 use nucllib::commands::Commands;
 use nucllib::ipc::{IpcResponse, ResponseData};

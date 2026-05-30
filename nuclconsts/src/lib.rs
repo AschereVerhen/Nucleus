@@ -3,8 +3,6 @@ use nuclerrors::NuclResult;
 use std::sync::{LazyLock, RwLock};
 
 pub mod paths;
-pub mod units;
-mod units_parsing;
 
 static FIRST_RUN: RwLock<bool> = RwLock::new(true);
 pub fn is_first_run() -> NuclResult<bool> {
