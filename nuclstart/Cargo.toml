@@ -4,10 +4,10 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-clap = { version = "4.6.0", features = ["derive"] }
+clap = { version = "4.6.4", features = ["derive"] }
 nuclconsts = { version = "0.1.0", path = "../nuclconsts" }
 nucld = { version = "0.1.0", path = "../nucld" }
 nuclerrors = { version = "0.1.0", path = "../nuclerrors" }
 nucllib = { version = "0.1.0", path = "../nucllib" }
-serde_json = "1.0.149"
+serde_json = "1.0.151"
 tracing = "0.1.44"

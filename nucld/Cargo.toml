@@ -12,10 +12,10 @@ nix = { version = "0.31.2", features = ["user", "process", "signal", "reboot"] }
 nuclconsts = { version = "0.1.0", path = "../nuclconsts" }
 nuclerrors = { version = "0.1.0", path = "../nuclerrors" }
 nucllib = { version = "0.1.0", path = "../nucllib" }
+rayon = "1.12.0"
 serde = { version = "1.0.228", features = ["derive"] }
 serde_json = "1.0.149"
-sysinfo = "0.38.4"
-tabled = "0.20.0"
+tabled = "0.21.0"
 thiserror = "2.0.18"
 toml = "1.0.6"
 tracing = "0.1.44"

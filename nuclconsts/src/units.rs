@@ -327,4 +327,9 @@ impl RunningRegistry {
         let w = ALREADY_RUNNING.read().ok()?;
         w.get(unit.lock().ok()?.get_name()).map(|(_, pid)| *pid)
     }
+
+    pub fn get_all_units() -> NuclResult<Vec<String>> {
+        let w = ALREADY_RUNNING.read()?;
+        Ok(w.keys().cloned().collect())
+    }
 }

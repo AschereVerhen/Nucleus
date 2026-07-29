@@ -11,4 +11,4 @@ nuclerrors = { version = "0.1.0", path = "../nuclerrors" }
 nucllib = { version = "0.1.0", path = "../nucllib" }
 serde = "1.0.228"
 serde_json = "1.0.149"
-tabled = "0.20.0"
+tabled = "0.21.0"

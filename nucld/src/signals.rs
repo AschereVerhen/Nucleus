@@ -3,8 +3,8 @@ use nix::{
     sys::signal::{self, SigSet, pthread_sigmask},
     unistd::Pid,
 };
+use rayon::iter::{IntoParallelRefIterator, ParallelIterator};
 use std::sync::atomic::{AtomicBool, Ordering};
-use sysinfo::System;
 
 pub static GOT_TERMINATE: AtomicBool = AtomicBool::new(false);
 pub static GOT_SIGCHLD: AtomicBool = AtomicBool::new(false);
@@ -41,12 +41,23 @@ pub fn handle_signals() -> NuclResult<SigSet> {
 
 pub fn terminate(howto: nix::sys::reboot::RebootMode) -> NuclResult<()> {
     //This function is to trigger a termination of every units...
-    signal::kill(Pid::from_raw(-1), signal::SIGTERM)?;
-    std::thread::sleep(std::time::Duration::from_secs(5));
-    let processes = System::new().processes().len();
-    if processes != 1 {
-        signal::kill(Pid::from_raw(-1), signal::SIGKILL)?;
-    };
+    //
+    let running_units = RunningRegistry::get_all_units()?;
+    let pids: Vec<Pid> = running_units
+        .par_iter()
+        .filter_map(|s| RunningRegistry::get_unit(s))
+        .filter_map(|u| RunningRegistry::get_pid_of(u))
+        .map(|pid| Pid::from_raw(pid as i32))
+        .collect();
+
+    for &pid in &pids {
+        let _ = signal::kill(pid, signal::SIGTERM);
+    }
+
+    std::thread::sleep(std::time::Duration::from_millis(500));
+    for &pid in &pids {
+        let _ = signal::kill(pid, signal::SIGKILL);
+    }
 
     let _ = std::fs::remove_file("/tmp/nuclinit/nucld.lock");
 
