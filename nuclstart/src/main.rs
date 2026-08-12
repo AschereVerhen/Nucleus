@@ -2,7 +2,7 @@ use clap::{Parser, Subcommand};
 use nuclconsts::units::{Unit, UserId};
 use nucld::prelude::*;
 use nuclerrors::NuclErrors;
-use nucllib::thread;
+use nucllib::{passwd::Passwd, thread};
 use std::{
     os::unix::process::CommandExt,
     process::{self, Stdio},
@@ -64,7 +64,7 @@ pub fn exec_program(name: String, arguments: &[String], id: UserId) -> NuclResul
         .read(false)
         .open(unit_logs.join(format!("{}.err", &arguments[0])))?;
 
-    let envs = build_envs()?;
+    let envs = build_envs(id)?;
     let mut res = process::Command::new(&arguments[0]);
     if arguments.len() != 1 {
         res.args(&arguments[1..]);
@@ -171,12 +171,15 @@ macro_rules! hashmap {
     };
 }
 
-fn build_envs() -> NuclResult<HashMap<String, String>> {
+fn build_envs(id: UserId) -> NuclResult<HashMap<String, String>> {
+    let user = Passwd::parse_user(id.get_uid()).ok_or(NuclErrors::UserNotFound {
+        name: id.get_uid().to_string(),
+    })?;
     let hashmap = hashmap!(
-        "USER" => "aschere",
-        "HOME" => "/home/aschere/",
+        "USER" => user.name,
+        "HOME" => user.dir.display(),
         "PATH" => "/usr/local/bin:/usr/bin:/bin",
-        "DBUS_SESSION_BUS_ADDRESS" => "unix:path=/run/user/1000/bus",
+        "DBUS_SESSION_BUS_ADDRESS" => format!("unix:path=/run/user/{}/bus", user.uid.0),
     );
 
     Ok(hashmap)
